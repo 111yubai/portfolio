@@ -1,0 +1,28 @@
+# 环境与密钥
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+uploads/
+renders/
+screenshots/
+
+# 前端
+node_modules/
+frontend/
+evals/
+
+# 测试与脚本（生产镜像不打包）
+tests/
+scripts/
+
+# 版本控制与文档
+.git/
+.github/
+docs/
+*.md

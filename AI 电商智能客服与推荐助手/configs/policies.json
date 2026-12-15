@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "approval_required": {
+    "refund": "refund",
+    "return": "return_exchange",
+    "cancel_order": "cancel_order"
+  },
+  "preconditions": {
+    "query_order": "query_order_ownership"
+  }
+}

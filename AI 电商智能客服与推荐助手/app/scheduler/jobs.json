@@ -1,0 +1,7 @@
+{
+  "timezone": "Asia/Shanghai",
+  "jobs": [
+    {"name": "daily_report", "trigger": "cron", "hour": 8, "minute": 0},
+    {"name": "alert_scan", "trigger": "interval", "minutes": 60}
+  ]
+}

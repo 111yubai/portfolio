@@ -1,0 +1,96 @@
+name: ticket-handling
+base_url: http://localhost:8000
+tools:
+  create_refund_ticket:
+    description: 新建退款工单（进入审批门，不自动退款）
+    backend: POST /tickets/refund
+    input_schema:
+      type: object
+      required: [order_id, refund_type, reason]
+      properties:
+        order_id:
+          type: integer
+          minimum: 1
+          description: 订单 ID
+        refund_type:
+          type: string
+          enum: [no_reason, quality]
+          description: 退款条件（no_reason=7天无理由，quality=质量问题需凭证）
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: 退款原因描述
+        evidence:
+          type: string
+          description: 凭证（refund_type=quality 时必填）
+        refund_amount:
+          type: number
+          exclusiveMinimum: 0
+          description: 退款金额（可选，默认全额）
+    output_schema:
+      type: object
+      properties:
+        ticket_id: { type: string }
+        gate_status: { type: string, enum: [pending, approved, rejected, expired, cancelled] }
+        needs_human_review: { type: boolean }
+
+  query_order:
+    description: 查询订单状态与物流进度（复用已有，只查不推荐）
+    backend: GET /orders/{order_id}
+    input_schema:
+      type: object
+      required: [order_id]
+      properties:
+        order_id:
+          type: string
+          minLength: 8
+          maxLength: 32
+          description: 订单号
+    output_schema:
+      type: object
+      properties:
+        status: { type: string, enum: [FOUND] }
+        order:
+          type: object
+          properties:
+            id: { type: string }
+            state: { type: string }
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  product_name: { type: string }
+                  quantity: { type: integer }
+                  unit_price: { type: number }
+            total: { type: number }
+            logistics:
+              type: object
+              properties:
+                carrier: { type: string }
+                tracking_no: { type: string }
+                latest: { type: string }
+
+  escalate_ticket:
+    description: 升级工单转人工（投诉分级，紧急立即转人工）
+    backend: POST /tickets/{ticket_id}/escalate
+    input_schema:
+      type: object
+      required: [ticket_id, level]
+      properties:
+        ticket_id:
+          type: string
+          minLength: 1
+          description: 工单号
+        level:
+          type: string
+          enum: [general, serious, urgent]
+          default: general
+          description: 投诉分级（urgent=紧急立即转人工）
+    output_schema:
+      type: object
+      properties:
+        ticket_id: { type: string }
+        escalated: { type: boolean }
+        level: { type: string, enum: [general, serious, urgent] }

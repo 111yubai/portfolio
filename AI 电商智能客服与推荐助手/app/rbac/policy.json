@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "default": "deny",
+  "roles": ["customer", "agent", "admin"],
+  "resources": ["user", "product", "order", "cart", "review", "ticket"],
+  "operations": ["read", "write", "delete", "recommend", "refund", "reply", "escalate"],
+  "matrix": {
+    "admin": {
+      "user": ["read", "write", "delete"],
+      "product": ["read", "write", "delete", "recommend"],
+      "order": ["read", "write", "delete", "refund"],
+      "cart": ["read", "write", "delete"],
+      "review": ["read", "write", "delete"],
+      "ticket": ["read", "write", "delete", "refund", "reply", "escalate"]
+    },
+    "agent": {
+      "user": [],
+      "product": ["read"],
+      "order": ["read"],
+      "cart": [],
+      "review": ["read"],
+      "ticket": ["read", "write", "reply", "escalate", "refund"]
+    },
+    "customer": {
+      "user": ["read"],
+      "product": ["read", "recommend"],
+      "order": ["read"],
+      "cart": ["read", "write", "delete"],
+      "review": ["write"],
+      "ticket": ["read", "write", "refund"]
+    }
+  },
+  "row_scope": {
+    "customer": {
+      "user": "own",
+      "product": "all",
+      "order": "own",
+      "cart": "own",
+      "review": "own",
+      "ticket": "own"
+    },
+    "agent": {
+      "user": "none",
+      "product": "all",
+      "order": "all",
+      "cart": "none",
+      "review": "all",
+      "ticket": "assigned"
+    },
+    "admin": {
+      "user": "all",
+      "product": "all",
+      "order": "all",
+      "cart": "all",
+      "review": "all",
+      "ticket": "all"
+    }
+  }
+}

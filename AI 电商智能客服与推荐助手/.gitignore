@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+
+# 环境与密钥
+.env
+
+# 前端
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# 运行时产物
+uploads/
+renders/
+screenshots/
+evals/latest.json
+chroma_data/

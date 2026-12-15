@@ -1,0 +1,36 @@
+# --- 通用 ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- 环境变量与密钥（绝不入库）---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+*.db
+*.sqlite3
+
+# --- 向量库 / 上传 / 运行时产物 ---
+chroma_data/
+uploads/
+renders/
+screenshots/
+evals/latest.json
+
+# --- 前端 ---
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
+
+# --- 本地备份：AI 项目原 .git 历史（未发布，可自行删除）---
+.git.bak/

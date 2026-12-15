@@ -1,0 +1,602 @@
+/* 全局布局样式：应用外壳 + 对话布局（业务组件用语义 class，不散写 CSS）。 */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+}
+
+/* ---------- 登录页 ---------- */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #002147 0%, #0d7377 100%);
+}
+
+/* ---------- 首页 / 工作台 ---------- */
+.home-page {
+  padding: 0;
+}
+
+.home-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #002147, #0d7377);
+  color: #fff;
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+}
+
+.home-hero-title {
+  color: #fff;
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.home-hero-sub {
+  color: rgba(255, 255, 255, 0.75);
+  margin: 0;
+  font-size: 14px;
+}
+
+.home-role-badge {
+  font-size: 13px;
+  padding: 2px 12px;
+}
+
+.home-stats {
+  margin-bottom: 20px;
+}
+
+.home-card {
+  height: 100%;
+}
+
+.home-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.home-card-icon {
+  font-size: 18px;
+  color: #002147;
+}
+
+.home-card-desc {
+  color: #64748b;
+  font-size: 13px;
+  min-height: 40px;
+  margin: 8px 0 12px;
+}
+
+.home-card-link {
+  color: #0d7377;
+  font-size: 13px;
+}
+
+/* ---------- 商品卡片流（customer） ---------- */
+.product-toolbar {
+  margin-bottom: 16px;
+}
+
+.product-card {
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.product-cover {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.product-cover-letter {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.product-cover-status {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.product-name {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-sku {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.product-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.product-price {
+  color: #dc2626;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.product-stock {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.product-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- 购物车（customer） ---------- */
+.cart-name {
+  font-weight: 500;
+}
+
+.cart-sku {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.cart-total {
+  text-align: right;
+  padding-top: 16px;
+  font-size: 14px;
+  color: #334155;
+}
+
+.cart-total-amount {
+  color: #dc2626;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+/* ---------- 推荐卡片 ---------- */
+.recommend-price {
+  color: #dc2626;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.recommend-reason {
+  color: #64748b;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+/* ---------- 对话布局 ---------- */
+.chat-app {
+  display: flex;
+  height: calc(100vh - 64px - 40px); /* 减去 header 与 content padding */
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.session-list {
+  width: 220px;
+  padding: 12px;
+  border-right: 1px solid #e5e7eb;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.session.active {
+  background: #eef4ff;
+}
+
+.session-title {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.chat-input .ant-input {
+  flex: 1;
+}
+
+/* ---------- 消息气泡 ---------- */
+.msg {
+  max-width: 70%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.msg-user {
+  margin-left: auto;
+  background: #1677ff;
+  color: #fff;
+}
+
+.msg-assistant {
+  background: #f1f5f9;
+  color: #1f2937;
+}
+
+.msg-tool {
+  max-width: 100%;
+  background: transparent;
+}
+
+.msg-error {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* ---------- 会话侧栏（真实聊天页） ---------- */
+.chat-session-panel {
+  width: 240px;
+  flex-shrink: 0;
+  border-right: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  background: #fafbfc;
+}
+
+.chat-session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-bottom: 1px solid #eef0f2;
+}
+
+.chat-session-title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.chat-session-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.chat-session-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.chat-session-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #334155;
+  transition: background 0.15s ease;
+}
+
+.chat-session-item:hover {
+  background: #eef2f7;
+}
+
+.chat-session-item.active {
+  background: #e8f0fe;
+  color: #002147;
+}
+
+.chat-session-icon {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.chat-session-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-session-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-session-time {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.chat-session-del {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.chat-session-item:hover .chat-session-del {
+  opacity: 1;
+}
+
+.chat-approval {
+  margin: 8px 12px 0;
+}
+
+.chat-footer {
+  padding: 0 12px 8px;
+  text-align: right;
+}
+
+/* ---------- 会话空态（欢迎 + 示例提问） ---------- */
+.chat-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  color: #64748b;
+}
+
+.chat-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #002147, #0d7377);
+  color: #fff;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.chat-empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 6px;
+}
+
+.chat-empty-sub {
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+
+.chat-empty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-width: 480px;
+}
+
+.chat-empty-chip {
+  border-radius: 16px;
+}
+
+/* ---------- 应用外壳（角色化页头 + 侧栏 + 内容） ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #002147 !important;
+  padding: 0 20px !important;
+  height: 64px;
+  line-height: 64px;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #0d7377, #2c6e49);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.app-title {
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.app-subtitle {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+}
+
+.app-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.app-user:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.app-user-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-username {
+  color: #fff;
+  font-size: 13px;
+}
+
+.app-role-tag {
+  margin: 0;
+}
+
+.app-sider {
+  border-right: 1px solid #eef0f2;
+}
+
+.app-content {
+  background: #f5f7fa;
+}
+
+.app-content-inner {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ---------- 暗色模式：覆盖写死的浅色 ---------- */
+[data-theme='dark'] .app-content {
+  background: #141414;
+}
+
+[data-theme='dark'] .app-sider {
+  border-right-color: #303030;
+}
+
+[data-theme='dark'] .chat-app {
+  background: #1f1f1f;
+  border-color: #303030;
+}
+
+[data-theme='dark'] .chat-session-panel {
+  background: #1f1f1f;
+  border-right-color: #303030;
+}
+
+[data-theme='dark'] .chat-session-head {
+  border-bottom-color: #303030;
+}
+
+[data-theme='dark'] .chat-session-item {
+  color: #d9d9d9;
+}
+
+[data-theme='dark'] .chat-session-item:hover {
+  background: #262626;
+}
+
+[data-theme='dark'] .chat-session-item.active {
+  background: #111a2c;
+  color: #85a5ff;
+}
+
+[data-theme='dark'] .chat-session-time,
+[data-theme='dark'] .chat-session-icon,
+[data-theme='dark'] .chat-session-empty {
+  color: #8c8c8c;
+}
+
+[data-theme='dark'] .msg-assistant {
+  background: #262626;
+  color: #e5e5e5;
+}
+
+[data-theme='dark'] .chat-empty-title {
+  color: #e5e5e5;
+}
+
+[data-theme='dark'] .chat-empty-sub {
+  color: #8c8c8c;
+}
+
+[data-theme='dark'] .chat-input {
+  border-top-color: #303030;
+}
+
+[data-theme='dark'] .home-card-desc,
+[data-theme='dark'] .recommend-reason {
+  color: #8c8c8c;
+}
+
+[data-theme='dark'] .product-sku,
+[data-theme='dark'] .cart-sku {
+  color: #8c8c8c;
+}
+
+[data-theme='dark'] .cart-total {
+  color: #d9d9d9;
+}

@@ -1,0 +1,83 @@
+{
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "recommend_product",
+      "personas": ["customer"],
+      "call_limit": 5,
+      "destructive": false,
+      "description": "推荐商品",
+      "params": {"required": ["query"]},
+      "returns": {"items": []}
+    },
+    {
+      "name": "chat",
+      "personas": ["customer"],
+      "call_limit": 10,
+      "destructive": false,
+      "description": "闲聊/售后问答",
+      "params": {"required": ["message"]},
+      "returns": {"answer": ""}
+    },
+    {
+      "name": "query_order",
+      "personas": ["customer", "agent"],
+      "call_limit": 5,
+      "destructive": false,
+      "description": "按订单号查询已有订单的状态与物流进度（只读，不推荐商品）",
+      "params": {
+        "type": "object",
+        "properties": {
+          "order_id": {"type": "string", "description": "订单号，长度 8~32"}
+        },
+        "required": ["order_id"]
+      },
+      "returns": {
+        "status": "FOUND",
+        "order": {
+          "id": "",
+          "state": "",
+          "items": [],
+          "total": 0.0,
+          "logistics": {"carrier": "", "tracking_no": "", "latest": ""}
+        }
+      }
+    },
+    {
+      "name": "handle_ticket",
+      "personas": ["agent"],
+      "call_limit": 10,
+      "destructive": false,
+      "description": "处理工单",
+      "params": {"required": ["action"]},
+      "returns": {"status": "ok"}
+    },
+    {
+      "name": "approve_refund",
+      "personas": ["agent"],
+      "call_limit": 10,
+      "destructive": true,
+      "description": "审批退款（破坏性）",
+      "params": {"required": ["ticket_id", "decision"]},
+      "returns": {"gate_status": "pending"}
+    },
+    {
+      "name": "manage_product",
+      "personas": ["admin"],
+      "call_limit": 20,
+      "destructive": true,
+      "description": "管理商品（破坏性）",
+      "params": {"required": ["action"]},
+      "returns": {"status": "ok"}
+    },
+    {
+      "name": "manage_knowledge",
+      "personas": ["admin"],
+      "call_limit": 20,
+      "destructive": true,
+      "description": "管理知识库（破坏性）",
+      "params": {"required": ["action"]},
+      "returns": {"status": "ok"}
+    }
+  ]
+}

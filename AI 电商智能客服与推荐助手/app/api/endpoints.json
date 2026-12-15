@@ -1,0 +1,395 @@
+{
+  "version": "1.0.0",
+  "roles": ["anonymous", "customer", "agent", "admin"],
+  "error_codes": [401, 403, 404, 422, 429, 500],
+  "global_errors": [429, 500],
+  "pagination_query": [
+    {"name": "page", "type": "int", "required": false, "default": 1},
+    {"name": "page_size", "type": "int", "required": false, "default": 20}
+  ],
+  "pagination_response": [
+    {"name": "items", "type": "array", "required": true},
+    {"name": "total", "type": "int", "required": true},
+    {"name": "page", "type": "int", "required": true},
+    {"name": "page_size", "type": "int", "required": true}
+  ],
+  "endpoints": [
+    {
+      "method": "POST", "path": "/auth/register", "feature": "注册",
+      "roles": ["anonymous"],
+      "request": {"body": [
+        {"name": "username", "type": "string", "required": true},
+        {"name": "password", "type": "string", "required": true},
+        {"name": "email", "type": "string", "required": false}
+      ]},
+      "response": {"body": [
+        {"name": "user", "type": "object", "required": true}
+      ]},
+      "errors": [422]
+    },
+    {
+      "method": "POST", "path": "/auth/login", "feature": "登录",
+      "roles": ["anonymous"],
+      "request": {"body": [
+        {"name": "username", "type": "string", "required": true},
+        {"name": "password", "type": "string", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "access_token", "type": "string", "required": true},
+        {"name": "refresh_token", "type": "string", "required": true},
+        {"name": "token_type", "type": "string", "required": true, "enum": ["Bearer"]},
+        {"name": "user", "type": "object", "required": true}
+      ]},
+      "errors": [401, 422]
+    },
+    {
+      "method": "POST", "path": "/auth/refresh", "feature": "刷新 token",
+      "roles": ["anonymous"],
+      "request": {"body": [
+        {"name": "refresh_token", "type": "string", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "access_token", "type": "string", "required": true},
+        {"name": "token_type", "type": "string", "required": true, "enum": ["Bearer"]}
+      ]},
+      "errors": [401, 422]
+    },
+    {
+      "method": "GET", "path": "/health", "feature": "探活",
+      "roles": ["anonymous"],
+      "request": {},
+      "response": {"body": [
+        {"name": "status", "type": "string", "required": true, "enum": ["ok"]}
+      ]},
+      "errors": []
+    },
+    {
+      "method": "GET", "path": "/products", "feature": "商品列表/搜索",
+      "roles": ["customer", "agent", "admin"],
+      "request": {"query": [
+        {"name": "keyword", "type": "string", "required": false},
+        {"name": "category_id", "type": "int", "required": false},
+        {"name": "page", "type": "int", "required": false, "default": 1},
+        {"name": "page_size", "type": "int", "required": false, "default": 20}
+      ]},
+      "response": {"body": "pagination_response"},
+      "errors": [401, 422]
+    },
+    {
+      "method": "GET", "path": "/products/{id}", "feature": "商品详情",
+      "roles": ["customer", "agent", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "int", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "product", "type": "object", "required": true}
+      ]},
+      "errors": [401, 404]
+    },
+    {
+      "method": "POST", "path": "/products", "feature": "创建商品",
+      "roles": ["admin"],
+      "request": {"body": [
+        {"name": "sku", "type": "string", "required": true},
+        {"name": "name", "type": "string", "required": true},
+        {"name": "price", "type": "decimal", "required": true},
+        {"name": "category_id", "type": "int", "required": true},
+        {"name": "stock_quantity", "type": "int", "required": false, "default": 0}
+      ]},
+      "response": {"body": [
+        {"name": "product", "type": "object", "required": true}
+      ]},
+      "errors": [401, 403, 422]
+    },
+    {
+      "method": "PUT", "path": "/products/{id}", "feature": "更新商品",
+      "roles": ["admin"],
+      "request": {"path": [
+        {"name": "id", "type": "int", "required": true}
+      ], "body": [
+        {"name": "name", "type": "string", "required": false},
+        {"name": "price", "type": "decimal", "required": false},
+        {"name": "stock_quantity", "type": "int", "required": false}
+      ]},
+      "response": {"body": [
+        {"name": "product", "type": "object", "required": true}
+      ]},
+      "errors": [401, 403, 404, 422]
+    },
+    {
+      "method": "DELETE", "path": "/products/{id}", "feature": "删除商品",
+      "roles": ["admin"],
+      "request": {"path": [
+        {"name": "id", "type": "int", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "deleted_id", "type": "int", "required": true}
+      ]},
+      "errors": [401, 403, 404]
+    },
+    {
+      "method": "POST", "path": "/recommend", "feature": "商品推荐（SSE）",
+      "roles": ["customer", "admin"], "sse": true,
+      "request": {"body": [
+        {"name": "query", "type": "string", "required": true},
+        {"name": "top_k", "type": "int", "required": false, "default": 5}
+      ]},
+      "response": {"sse": true, "events": [
+        {"name": "recommend", "fields": [
+          {"name": "items", "type": "array", "required": true},
+          {"name": "excluded", "type": "array", "required": false}
+        ]},
+        {"name": "done", "fields": [
+          {"name": "message", "type": "string", "required": true}
+        ]}
+      ]},
+      "errors": [401, 403, 422]
+    },
+    {
+      "method": "GET", "path": "/cart", "feature": "购物车",
+      "roles": ["customer", "admin"],
+      "request": {},
+      "response": {"body": [
+        {"name": "items", "type": "array", "required": true}
+      ]},
+      "errors": [401, 403]
+    },
+    {
+      "method": "POST", "path": "/cart/items", "feature": "加入购物车",
+      "roles": ["customer", "admin"],
+      "request": {"body": [
+        {"name": "product_id", "type": "int", "required": true},
+        {"name": "quantity", "type": "int", "required": false, "default": 1}
+      ]},
+      "response": {"body": [
+        {"name": "product_id", "type": "int", "required": true},
+        {"name": "quantity", "type": "int", "required": true}
+      ]},
+      "errors": [401, 403, 404, 422]
+    },
+    {
+      "method": "PUT", "path": "/cart/items/{id}", "feature": "改购物车条目",
+      "roles": ["customer", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "int", "required": true}
+      ], "body": [
+        {"name": "quantity", "type": "int", "required": false},
+        {"name": "selected", "type": "bool", "required": false}
+      ]},
+      "response": {"body": [
+        {"name": "item", "type": "object", "required": true}
+      ]},
+      "errors": [401, 403, 404, 422]
+    },
+    {
+      "method": "DELETE", "path": "/cart/items/{id}", "feature": "删购物车条目",
+      "roles": ["customer", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "int", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "deleted_id", "type": "int", "required": true}
+      ]},
+      "errors": [401, 403, 404]
+    },
+    {
+      "method": "GET", "path": "/orders", "feature": "订单列表",
+      "roles": ["customer", "agent", "admin"],
+      "request": {"query": [
+        {"name": "status", "type": "string", "required": false,
+         "enum": ["pending", "paid", "shipped", "delivered", "refunding", "cancelled", "completed"]},
+        {"name": "page", "type": "int", "required": false, "default": 1},
+        {"name": "page_size", "type": "int", "required": false, "default": 20}
+      ]},
+      "response": {"body": "pagination_response"},
+      "errors": [401, 422]
+    },
+    {
+      "method": "GET", "path": "/orders/{id}", "feature": "订单+物流查询",
+      "roles": ["customer", "agent", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "int", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "order", "type": "object", "required": true},
+        {"name": "logistics", "type": "object", "required": true}
+      ]},
+      "errors": [401, 403, 404]
+    },
+    {
+      "method": "POST", "path": "/reviews", "feature": "写评价",
+      "roles": ["customer", "admin"],
+      "request": {"body": [
+        {"name": "product_id", "type": "int", "required": true},
+        {"name": "rating", "type": "int", "required": true, "enum": [1, 2, 3, 4, 5]},
+        {"name": "content", "type": "string", "required": false},
+        {"name": "images", "type": "array", "required": false}
+      ]},
+      "response": {"body": [
+        {"name": "review", "type": "object", "required": true}
+      ]},
+      "errors": [401, 403, 404, 422]
+    },
+    {
+      "method": "GET", "path": "/products/{id}/reviews", "feature": "商品评价列表",
+      "roles": ["agent", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "int", "required": true}
+      ], "query": [
+        {"name": "page", "type": "int", "required": false, "default": 1},
+        {"name": "page_size", "type": "int", "required": false, "default": 20}
+      ]},
+      "response": {"body": "pagination_response"},
+      "errors": [401, 404]
+    },
+    {
+      "method": "POST", "path": "/reviews/analyze", "feature": "评价分析（异步）",
+      "roles": ["agent", "admin"], "async": true,
+      "request": {"body": [
+        {"name": "product_id", "type": "int", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "task_id", "type": "string", "required": true}
+      ]},
+      "errors": [401, 403, 404, 422]
+    },
+    {
+      "method": "GET", "path": "/tickets", "feature": "工单列表",
+      "roles": ["customer", "agent", "admin"],
+      "request": {"query": [
+        {"name": "status", "type": "string", "required": false,
+         "enum": ["open", "processing", "waiting_customer", "resolved", "closed", "rejected"]},
+        {"name": "page", "type": "int", "required": false, "default": 1},
+        {"name": "page_size", "type": "int", "required": false, "default": 20}
+      ]},
+      "response": {"body": "pagination_response"},
+      "errors": [401, 422]
+    },
+    {
+      "method": "POST", "path": "/tickets", "feature": "创建工单",
+      "roles": ["customer", "agent", "admin"],
+      "request": {"body": [
+        {"name": "order_id", "type": "int", "required": false},
+        {"name": "type", "type": "string", "required": false, "default": "inquiry",
+         "enum": ["refund", "return", "exchange", "complaint", "inquiry"]},
+        {"name": "reason", "type": "string", "required": false}
+      ]},
+      "response": {"body": [
+        {"name": "ticket_id", "type": "string", "required": true},
+        {"name": "status", "type": "string", "required": true,
+         "enum": ["open", "processing", "waiting_customer", "resolved", "closed", "rejected"]}
+      ]},
+      "errors": [401, 422]
+    },
+    {
+      "method": "POST", "path": "/tickets/refund", "feature": "发起退款工单（审批门）",
+      "roles": ["customer"],
+      "request": {"body": [
+        {"name": "order_id", "type": "int", "required": true},
+        {"name": "reason", "type": "string", "required": true},
+        {"name": "refund_amount", "type": "decimal", "required": false}
+      ]},
+      "response": {"body": [
+        {"name": "ticket_id", "type": "string", "required": true},
+        {"name": "gate_status", "type": "string", "required": true, "enum": ["pending", "approved", "rejected", "expired", "cancelled"]}
+      ]},
+      "errors": [401, 403, 404, 422]
+    },
+    {
+      "method": "GET", "path": "/tickets/{id}", "feature": "工单详情",
+      "roles": ["customer", "agent", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "string", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "ticket", "type": "object", "required": true}
+      ]},
+      "errors": [401, 403, 404]
+    },
+    {
+      "method": "POST", "path": "/tickets/{id}/approve", "feature": "审批退款（通过）",
+      "roles": ["agent", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "string", "required": true}
+      ], "body": [
+        {"name": "note", "type": "string", "required": false}
+      ]},
+      "response": {"body": [
+        {"name": "gate_status", "type": "string", "required": true, "enum": ["approved"]}
+      ]},
+      "errors": [401, 403, 404]
+    },
+    {
+      "method": "POST", "path": "/tickets/{id}/reject", "feature": "审批退款（打回）",
+      "roles": ["agent", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "string", "required": true}
+      ], "body": [
+        {"name": "note", "type": "string", "required": false}
+      ]},
+      "response": {"body": [
+        {"name": "gate_status", "type": "string", "required": true, "enum": ["rejected"]}
+      ]},
+      "errors": [401, 403, 404]
+    },
+    {
+      "method": "POST", "path": "/tickets/{id}/reply", "feature": "工单回复",
+      "roles": ["agent", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "string", "required": true}
+      ], "body": [
+        {"name": "content", "type": "string", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "ticket_id", "type": "string", "required": true}
+      ]},
+      "errors": [401, 403, 404]
+    },
+    {
+      "method": "POST", "path": "/tickets/{id}/escalate", "feature": "工单升级转人工",
+      "roles": ["agent", "admin"],
+      "request": {"path": [
+        {"name": "id", "type": "string", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "ticket_id", "type": "string", "required": true},
+        {"name": "escalated", "type": "bool", "required": true}
+      ]},
+      "errors": [401, 403, 404]
+    },
+    {
+      "method": "POST", "path": "/chat", "feature": "售后问答（SSE）",
+      "roles": ["customer", "agent", "admin"], "sse": true,
+      "request": {"body": [
+        {"name": "message", "type": "string", "required": true},
+        {"name": "session_id", "type": "string", "required": false}
+      ]},
+      "response": {"sse": true, "events": [
+        {"name": "delta", "fields": [
+          {"name": "content", "type": "string", "required": true}
+        ]},
+        {"name": "citations", "fields": [
+          {"name": "sources", "type": "array", "required": true}
+        ]},
+        {"name": "done", "fields": [
+          {"name": "message", "type": "string", "required": true}
+        ]}
+      ]},
+      "errors": [401, 422]
+    },
+    {
+      "method": "GET", "path": "/tasks/{task_id}", "feature": "查询异步任务进度",
+      "roles": ["customer", "agent", "admin"],
+      "request": {"path": [
+        {"name": "task_id", "type": "string", "required": true}
+      ]},
+      "response": {"body": [
+        {"name": "task_id", "type": "string", "required": true},
+        {"name": "status", "type": "string", "required": true, "enum": ["pending", "running", "success", "failed"]},
+        {"name": "progress", "type": "int", "required": true},
+        {"name": "result", "type": "object", "required": false}
+      ]},
+      "errors": [401, 404]
+    }
+  ]
+}

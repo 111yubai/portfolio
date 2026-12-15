@@ -1,0 +1,49 @@
+name: Evals
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 运行 Evals
+        run: |
+          python scripts/run_evals.py --tier all --json --output evals/latest.json \
+            --compare evals/baseline.json
+
+      - name: L1 通过率阻断（<95%）
+        run: |
+          python - <<'PY'
+          import json
+          data = json.load(open('evals/latest.json', encoding='utf-8'))
+          l1 = data['tiers']['l1']['pass_rate']
+          if l1 < 0.95:
+              raise SystemExit(f'L1 通过率 {l1:.2%} < 95%，阻断合并')
+          print(f'L1 通过率 {l1:.2%} ✓')
+          PY
+
+      - name: 劣化告警/阻断评论（>5% 告警，>10% 阻断）
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          data = json.load(open('evals/latest.json', encoding='utf-8'))
+          deg = data.get('degradation', {})
+          for tier, d in deg.items():
+              if d['level'] == 'warn':
+                  print(f"::warning:: {tier} 相对基线劣化 {d['delta']:+.2%}")
+              elif d['level'] == 'block':
+                  print(f"::error:: {tier} 相对基线劣化 {d['delta']:+.2%}，需人工复核")
+          PY
